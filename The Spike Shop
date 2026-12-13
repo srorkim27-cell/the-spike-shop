@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Spike Shop</title>
+
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#101014;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+header {
+  background:#1c1c25;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+}
+.logo {
+  color:#ff3333;
+  font-weight:bold;
+  font-size:20px;
+}
+.hero {
+  text-align:center;
+  padding:45px 15px;
+  background:linear-gradient(135deg,#29202b,#111);
+}
+.hero h1 { color:#ff3333; }
+.container { padding:18px; }
+.products {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+}
+.product {
+  background:#20202a;
+  padding:12px;
+  border-radius:12px;
+}
+.product img {
+  width:100%;
+  aspect-ratio:1.3;
+  object-fit:cover;
+  border-radius:8px;
+}
+.price {
+  color:#ff4444;
+  font-weight:bold;
+}
+button {
+  width:100%;
+  border:0;
+  padding:11px;
+  margin-top:7px;
+  border-radius:7px;
+  color:white;
+  background:#e52d35;
+  font-weight:bold;
+  cursor:pointer;
+}
+.telegram { background:#168bd0; }
+.cart {
+  background:#20202a;
+  padding:15px;
+  border-radius:10px;
+  margin-top:20px;
+}
+input {
+  width:100%;
+  padding:12px;
+  margin:7px 0;
+  border:1px solid #444;
+  background:#17171f;
+  color:white;
+  border-radius:7px;
+}
+footer {
+  text-align:center;
+  padding:25px;
+  color:#999;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">THE SPIKE SHOP</div>
+  <div>🛒 <span id="count">0</span></div>
+</header>
+
+<section class="hero">
+  <h1>THE SPIKE SHOP</h1>
+  <p>PREMIUM GAME ACCOUNTS</p>
+  <p>Find Your Best Account Here!</p>
+</section>
+
+<div class="container">
+
+<h2>🎮 Game Accounts</h2>
+
+<div class="products" id="products"></div>
+
+<div class="cart">
+<h2>🛒 Shopping Cart</h2>
+<div id="cartItems">Your cart is empty.</div>
+<h3>Total: $<span id="total">0.00</span></h3>
+
+<h3>Customer Information</h3>
+<input id="customer" placeholder="Your Name">
+<input id="contact" placeholder="Telegram Username">
+
+<button onclick="checkout()">Direct Buy</button>
+
+<button class="telegram" onclick="contactAdmin()">
+Contact Admin on Telegram
+</button>
+</div>
+
+</div>
+
+<footer>
+<p>© 2026 THE SPIKE SHOP</p>
+<p>Thank you for shopping with us!</p>
+</footer>
+
+<script>
+
+// PRODUCTS
+const products = [
+{
+ id:1,
+ name:"The Spike Account #001",
+ price:10,
+ image:"https://placehold.co/300x200/252530/ffffff?text=Account+001"
+},
+{
+ id:2,
+ name:"The Spike Account #002",
+ price:15,
+ image:"https://placehold.co/300x200/252530/ffffff?text=Account+002"
+},
+{
+ id:3,
+ name:"The Spike Account #003",
+ price:20,
+ image:"https://placehold.co/300x200/252530/ffffff?text=Account+003"
+},
+{
+ id:4,
+ name:"The Spike Account #004",
+ price:25,
+ image:"https://placehold.co/300x200/252530/ffffff?text=Account+004"
+}
+];
+
+let cart = [];
+
+function showProducts() {
+ document.getElementById("products").innerHTML =
+ products.map(p => `
+ <div class="product">
+ <img src="${p.image}" alt="${p.name}">
+ <h3>${p.name}</h3>
+ <p class="price">$${p.price.toFixed(2)}</p>
+ <button onclick="addCart(${p.id})">Add to Cart</button>
+ </div>
+ `).join("");
+}
+
+function addCart(id) {
+ const product = products.find(p => p.id === id);
+ cart.push(product);
+ updateCart();
+}
+
+function updateCart() {
+ document.getElementById("count").textContent = cart.length;
+
+ document.getElementById("cartItems").innerHTML =
+ cart.length
+ ? cart.map((p,i) =>
+ `<p>${p.name} - $${p.price.toFixed(2)}
+ <button onclick="removeItem(${i})">Remove</button></p>`
+ ).join("")
+ : "Your cart is empty.";
+
+ let total = cart.reduce((sum,p) => sum+p.price,0);
+ document.getElementById("total").textContent =
+ total.toFixed(2);
+}
+
+function removeItem(i) {
+ cart.splice(i,1);
+ updateCart();
+}
+
+function checkout() {
+ const name = document.getElementById("customer").value.trim();
+ const contact = document.getElementById("contact").value.trim();
+
+ if(!cart.length) {
+   alert("Your cart is empty!");
+   return;
+ }
+
+ if(!name || !contact) {
+   alert("Please enter your name and contact!");
+   return;
+ }
+
+ let items = cart.map(p=>p.name).join(", ");
+ let total = cart.reduce((s,p)=>s+p.price,0);
+
+ alert(
+ "ORDER SUMMARY\n"+
+ "Customer: "+name+
+ "\nContact: "+contact+
+ "\nProducts: "+items+
+ "\nTotal: $"+total.toFixed(2)+
+ "\n\nDemo order only. Please contact Admin to confirm."
+ );
+}
+
+function contactAdmin() {
+ const username = ATOMIC_ACADERMENT;
+ const name = document.getElementById("customer").value || "Customer";
+
+ const message = encodeURIComponent(
+ "Hello Admin! I want to buy from The Spike Shop. Name: "+name
+ );
+
+ window.open(
+ "https://t.me/"+username+"?text="+message,
+ "_blank"
+ );
+}
+
+showProducts();
+</script>
+
+</body>
+</html>
